@@ -10,7 +10,10 @@ import com.crm.backend.repository.VendorRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -36,6 +39,35 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
+    public Page<EventDto> getEventsWithFilters(String search, String status, LocalDate date, Pageable pageable) {
+        User currentUser = authService.getCurrentUser();
+        Page<Event> eventsPage = eventRepository.findAllByOrganizerIdAndFilters(
+            currentUser.getId(),
+            search,
+            status,
+            date,
+            pageable
+        );
+        return eventsPage.map(this::convertToDto);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EventDto> getEventsListWithFilters(String search, String status, LocalDate date) {
+        User currentUser = authService.getCurrentUser();
+        org.springframework.data.domain.PageRequest pageRequest = org.springframework.data.domain.PageRequest.of(
+            0, Integer.MAX_VALUE, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "date")
+        );
+        Page<Event> eventsPage = eventRepository.findAllByOrganizerIdAndFilters(
+            currentUser.getId(),
+            search,
+            status,
+            date,
+            pageRequest
+        );
+        return eventsPage.getContent().stream().map(this::convertToDto).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
     public EventDto getEventById(UUID id) {
         User currentUser = authService.getCurrentUser();
         Event event = eventRepository.findByIdAndOrganizerId(id, currentUser.getId())
@@ -50,6 +82,7 @@ public class EventService {
                 .name(dto.getName())
                 .date(dto.getDate())
                 .location(dto.getLocation())
+                .status(dto.getStatus() != null ? dto.getStatus() : "UPCOMING")
                 .organizer(currentUser)
                 .build();
         
@@ -66,6 +99,9 @@ public class EventService {
         event.setName(dto.getName());
         event.setDate(dto.getDate());
         event.setLocation(dto.getLocation());
+        if (dto.getStatus() != null) {
+            event.setStatus(dto.getStatus());
+        }
         
         Event updated = eventRepository.save(event);
         return convertToDto(updated);
@@ -104,6 +140,7 @@ public class EventService {
                 .name(event.getName())
                 .date(event.getDate())
                 .location(event.getLocation())
+                .status(event.getStatus())
                 .totalVendors(totalVendors)
                 .totalCollected(totalCollected)
                 .totalOutstanding(totalOutstanding)

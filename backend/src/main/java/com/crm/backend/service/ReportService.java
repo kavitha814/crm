@@ -58,12 +58,24 @@ public class ReportService {
 
         BigDecimal totalCollected = BigDecimal.ZERO;
         BigDecimal totalOutstanding = BigDecimal.ZERO;
+        long paidVendors = 0;
+        long partialVendors = 0;
+        long pendingVendors = 0;
 
         for (Vendor vendor : vendors) {
             totalCollected = totalCollected.add(vendor.getPaidAmount());
             BigDecimal due = vendor.getTotalAmount().subtract(vendor.getPaidAmount());
             if (due.compareTo(BigDecimal.ZERO) > 0) {
                 totalOutstanding = totalOutstanding.add(due);
+            }
+            
+            String status = vendor.getStatus();
+            if ("PAID".equals(status)) {
+                paidVendors++;
+            } else if ("PARTIAL".equals(status)) {
+                partialVendors++;
+            } else {
+                pendingVendors++;
             }
         }
 
@@ -81,6 +93,9 @@ public class ReportService {
                 .totalVendors(totalVendors)
                 .totalCollected(totalCollected)
                 .totalOutstanding(totalOutstanding)
+                .paidVendors(paidVendors)
+                .partialVendors(partialVendors)
+                .pendingVendors(pendingVendors)
                 .activeEvents(events)
                 .recentActivity(recentActivity)
                 .build();

@@ -9,6 +9,10 @@ import com.crm.backend.model.User;
 import com.crm.backend.model.Vendor;
 import com.crm.backend.repository.EventRepository;
 import com.crm.backend.repository.VendorRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +41,35 @@ public class VendorService {
         User currentUser = authService.getCurrentUser();
         List<Vendor> vendors = vendorRepository.findAllByEventIdAndOrganizerId(eventId, currentUser.getId());
         return vendors.stream().map(this::convertToDto).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public Page<VendorDto> getVendorsWithFilters(String search, String category, String status, Pageable pageable) {
+        User currentUser = authService.getCurrentUser();
+        Page<Vendor> vendorsPage = vendorRepository.findAllByOrganizerIdAndFilters(
+            currentUser.getId(),
+            search,
+            category,
+            status,
+            pageable
+        );
+        return vendorsPage.map(this::convertToDto);
+    }
+
+    @Transactional(readOnly = true)
+    public List<VendorDto> getVendorsListWithFilters(String search, String category, String status) {
+        User currentUser = authService.getCurrentUser();
+        PageRequest pageRequest = PageRequest.of(
+            0, Integer.MAX_VALUE, Sort.by(Sort.Direction.DESC, "createdAt")
+        );
+        Page<Vendor> vendorsPage = vendorRepository.findAllByOrganizerIdAndFilters(
+            currentUser.getId(),
+            search,
+            category,
+            status,
+            pageRequest
+        );
+        return vendorsPage.getContent().stream().map(this::convertToDto).collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)

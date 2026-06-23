@@ -17,6 +17,10 @@ public class DashboardStatsDto {
     private BigDecimal totalCollected;
     private BigDecimal totalOutstanding;
     
+    private long paidVendors;
+    private long partialVendors;
+    private long pendingVendors;
+    
     private List<EventDto> activeEvents;
     private List<ActivityLogDto> recentActivity;
 }

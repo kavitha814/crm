@@ -26,6 +26,10 @@ public class Event {
     
     private String location;
     
+    @Column(nullable = false)
+    @Builder.Default
+    private String status = "UPCOMING";
+    
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "organizer_id", nullable = false)
     private User organizer;

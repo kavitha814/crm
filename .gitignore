@@ -6,4 +6,5 @@ Thumbs.db
 .git_old/
 **/.*_old/
 **/__pycache__/
-
+*.docx
+~$*.docx

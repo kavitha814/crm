@@ -3,6 +3,10 @@ package com.crm.backend.controller;
 import com.crm.backend.dto.VendorDto;
 import com.crm.backend.dto.VendorHistoryDto;
 import com.crm.backend.service.VendorService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,6 +21,22 @@ public class VendorController {
 
     public VendorController(VendorService vendorService) {
         this.vendorService = vendorService;
+    }
+
+    @GetMapping
+    public ResponseEntity<?> getAllVendors(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size
+    ) {
+        if (page != null && size != null) {
+            Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+            return ResponseEntity.ok(vendorService.getVendorsWithFilters(search, category, status, pageable));
+        } else {
+            return ResponseEntity.ok(vendorService.getVendorsListWithFilters(search, category, status));
+        }
     }
 
     @GetMapping("/event/{eventId}")

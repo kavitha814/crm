@@ -17,6 +17,7 @@ public class EventDto {
     private String name;
     private LocalDate date;
     private String location;
+    private String status;
     
     // Aggregated statistics for layout cards
     private int totalVendors;
