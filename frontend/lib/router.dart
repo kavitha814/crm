@@ -9,6 +9,7 @@ import 'screens/vendors_screens.dart';
 import 'screens/forms_screens.dart';
 import 'screens/payments_due_screen.dart';
 import 'screens/reports_screen.dart';
+import 'test_widgets_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authProvider);
@@ -18,7 +19,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final loggedIn = authState is AuthAuthenticated;
       final loggingIn = state.matchedLocation == '/login' || state.matchedLocation == '/register';
-
+      if (state.matchedLocation == '/test') return null;
       if (!loggedIn && !loggingIn) {
         return '/login';
       }
@@ -32,6 +33,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/login',
         builder: (context, state) => const LoginScreen(),
       ),
+      
+       GoRoute(
+         path: '/test',
+         builder: (context, state) => TestWidgetsScreen(),
+     ),
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
