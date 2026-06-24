@@ -207,3 +207,97 @@ final recordPaymentProvider = Provider((ref) {
     ref.invalidate(vendorHistoryProvider(vendorId));
   };
 });
+
+// --- Vendor CRUD Provider ---
+class VendorCrudNotifier extends StateNotifier<AsyncValue<void>> {
+  VendorCrudNotifier(this._ref, this._apiService) : super(const AsyncValue.data(null));
+
+  final Ref _ref;
+  final ApiService _apiService;
+
+  Future<void> addVendor({
+    required String name,
+    required String businessName,
+    required String phone,
+    required String whatsapp,
+    required String category,
+    required String stallNumber,
+    required double totalAmount,
+    required double paidAmount,
+    required String eventId,
+    required String notes,
+  }) async {
+    state = const AsyncValue.loading();
+    try {
+      await _apiService.createVendor(Vendor(
+        id: '',
+        name: name,
+        businessName: businessName,
+        phone: phone,
+        whatsapp: whatsapp,
+        category: category,
+        stallNumber: stallNumber,
+        totalAmount: totalAmount,
+        paidAmount: paidAmount,
+        eventId: eventId,
+        eventName: '',
+        status: 'PENDING',
+        notes: notes,
+      ));
+      
+      _ref.invalidate(eventsProvider);
+      if (eventId.isNotEmpty) {
+        _ref.invalidate(vendorsProvider(eventId));
+      }
+      
+      state = const AsyncValue.data(null);
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+}
+
+final vendorCrudProvider = StateNotifierProvider<VendorCrudNotifier, AsyncValue<void>>((ref) {
+  return VendorCrudNotifier(ref, ApiService());
+});
+
+// --- Payment CRUD Provider ---
+class PaymentCrudNotifier extends StateNotifier<AsyncValue<void>> {
+  PaymentCrudNotifier(this._ref, this._apiService) : super(const AsyncValue.data(null));
+
+  final Ref _ref;
+  final ApiService _apiService;
+
+  Future<void> recordPayment({
+    required String vendorId,
+    required double amount,
+    required DateTime paymentDate,
+    required String paymentMode,
+    required String reference,
+    required String remarks,
+  }) async {
+    state = const AsyncValue.loading();
+    try {
+      final notes = [
+        if (reference.isNotEmpty) 'Ref: $reference',
+        if (remarks.isNotEmpty) 'Remarks: $remarks'
+      ].join(' | ');
+
+      await _apiService.recordPayment(vendorId, amount, paymentDate, paymentMode, notes);
+      
+      _ref.invalidate(paymentsDueProvider);
+      _ref.invalidate(eventsProvider);
+      _ref.invalidate(vendorDetailsProvider(vendorId));
+      _ref.invalidate(vendorHistoryProvider(vendorId));
+
+      state = const AsyncValue.data(null);
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+}
+
+final paymentCrudProvider = StateNotifierProvider<PaymentCrudNotifier, AsyncValue<void>>((ref) {
+  return PaymentCrudNotifier(ref, ApiService());
+});
+
